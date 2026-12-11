@@ -1,4 +1,4 @@
-const CACHE = 'aritmatika-kumon-v2';
+const CACHE = 'aritmatika-kumon-v3';
 const ASSETS = [
   '/',
   '/index.html',
