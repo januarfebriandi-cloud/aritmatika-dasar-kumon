@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes">
 <title>Aritmatika Dasar — Premium Kumon Edition</title>
 <meta name="claude:search" content="Aplikasi latihan aritmatika dasar premium ala Kumon untuk anak dengan pengulangan otomatis soal salah 3x berturut-turut, waktu standar Kumon & naik paket, bantuan visual garis bilangan & blok puluhan/satuan, dasbor orang tua dengan PIN, koreksi otomatis AI Mode Kertas, dan cetak lembar kosong PDF.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -271,7 +271,9 @@ input,select{font:inherit;font-size:16px}
 .xpad button:active{transform:translateY(2px);box-shadow:none}
 .scr{display:flex;flex-direction:column;gap:8px;min-height:0}
 .scr .pw{flex:1;position:relative;border-radius:20px;overflow:hidden;background:var(--paper);background-image:linear-gradient(var(--pl) 1px,transparent 1px),linear-gradient(90deg,var(--pl) 1px,transparent 1px);background-size:26px 26px;border:1px solid var(--line);min-height:160px}
-.scr canvas,.page canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom}
+.page canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y pinch-zoom}
+.viewer.fdraw .page canvas{touch-action:pinch-zoom}
 .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tool{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;border:2px solid var(--line);background:var(--card)}
 .tool[aria-pressed=true]{border-color:var(--ink);background:light-dark(#FFF4DB,#2A2E37)}
@@ -1200,7 +1202,7 @@ function showVisualHelper(it,op){
 const PEN={tool:'pen',color:'#1C2030',size:1,finger:false};
 let lastPen=0;
 function Pad(cv,opt){opt=opt||{};
-  const ctx=cv.getContext('2d');let strokes=[],cur=null,enabled=false,ptr=null,sc=null;
+  const ctx=cv.getContext('2d');let strokes=[],cur=null,enabled=false,ptr=null;const tPtrs=new Set();
   const W=()=>cv.clientWidth,H=()=>cv.clientHeight;
   function resize(){const d=Math.min(window.devicePixelRatio||1,opt.dpr||3);cv.width=Math.max(1,Math.round(W()*d));cv.height=Math.max(1,Math.round(H()*d));ctx.setTransform(d,0,0,d,0,0);redraw()}
   function seg(s,i){const p=s.p[i-1],q=s.p[i],w=W(),h=H();ctx.strokeStyle=s.c;ctx.lineWidth=Math.max(1,q[2]*w);ctx.beginPath();ctx.moveTo(p[0]*w,p[1]*h);ctx.lineTo(q[0]*w,q[1]*h);ctx.stroke()}
@@ -1211,15 +1213,23 @@ function Pad(cv,opt){opt=opt||{};
     for(let i=strokes.length-1;i>=0;i--){if(strokes[i].p.some(p=>Math.hypot((p[0]-q[0])*w,(p[1]-q[1])*h)<rad))strokes.splice(i,1)}if(strokes.length!==before)redraw()}
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType==='pen')lastPen=Date.now();
-    if(e.pointerType==='touch'&&!opt.touch&&!PEN.finger){e.preventDefault();
-      if(opt.scroller&&!sc&&ptr===null&&Date.now()-lastPen>800){sc={id:e.pointerId,y:e.clientY,t:opt.scroller.scrollTop};try{cv.setPointerCapture(e.pointerId)}catch(_){}}return}
+    if(e.pointerType==='touch'){
+      tPtrs.add(e.pointerId);
+      if(tPtrs.size>=2){
+        if(cur&&cur.p.length<8){const ix=strokes.indexOf(cur);if(ix>=0)strokes.splice(ix,1);redraw()}
+        if(ptr!==null){try{cv.releasePointerCapture(ptr)}catch(_){}ptr=null;cur=null}
+        return;
+      }
+      if(!opt.touch&&!PEN.finger)return;
+      if(Date.now()-lastPen<400)return;
+    }
     if(!enabled||ptr!==null)return;e.preventDefault();ptr=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}
     if(PEN.tool==='era'){erase(e);return}cur={c:PEN.color,p:[pt(e)]};strokes.push(cur);draw1(cur)});
   cv.addEventListener('pointermove',e=>{
-    if(sc&&e.pointerId===sc.id){opt.scroller.scrollTop=sc.t-(e.clientY-sc.y);return}
+    if(tPtrs.size>=2)return;
     if(e.pointerId!==ptr)return;e.preventDefault();if(e.pointerType==='pen')lastPen=Date.now();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     if(PEN.tool==='era'){erase(e);return}if(!cur)return;for(const ev of (evs.length?evs:[e])){cur.p.push(pt(ev));ctx.lineCap='round';seg(cur,cur.p.length-1)}});
-  const up=e=>{if(sc&&e.pointerId===sc.id){sc=null;return}if(e.pointerId!==ptr)return;ptr=null;if(cur&&opt.onStroke)opt.onStroke(api);cur=null};
+  const up=e=>{if(e.pointerType==='touch')tPtrs.delete(e.pointerId);if(e.pointerId!==ptr)return;ptr=null;if(cur&&opt.onStroke)opt.onStroke(api);cur=null};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   const api={resize,redraw,set strokes(a){strokes=a;redraw()},get strokes(){return strokes},enable(v){enabled=v},undo(){strokes.pop();redraw()},clear(){strokes.length=0;redraw()}};
   return api;
@@ -1228,13 +1238,13 @@ function toolsHTML(finger){return '<div class="tools"><button class="tool" data-
  ['#1C2030','#2E6DE3','#E0464C'].map(c=>'<button class="tool" data-c="'+c+'" aria-pressed="'+(PEN.color===c&&PEN.tool==='pen')+'" aria-label="Warna"><span class="dot" style="background:'+c+'"></span></button>').join('')+
  '<button class="tool" data-s aria-pressed="'+(PEN.size===1)+'" aria-label="Tebal"><span class="dot" style="background:currentColor;width:'+(PEN.size?14:7)+'px;height:'+(PEN.size?14:7)+'px"></span></button><button class="tool" data-u aria-label="Urungkan">'+ICON.undo+'</button><button class="tool" data-k aria-label="Bersihkan">'+ICON.clr+'</button>'+
  (finger?'<button class="fw" data-o aria-pressed="'+PEN.finger+'">'+ICON.sty+'<span>'+(PEN.finger?'Jari: menulis':'Jari: menggulir')+'</span></button>':'')+'</div>'}
-function bindTools(root,act){const sync=()=>{root.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===PEN.tool));root.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',PEN.tool==='pen'&&b.dataset.c===PEN.color));const s=root.querySelector('[data-s]');s.setAttribute('aria-pressed',PEN.size===1);s.firstChild.style.width=s.firstChild.style.height=(PEN.size?14:7)+'px';const o=root.querySelector('[data-o]');if(o){o.setAttribute('aria-pressed',PEN.finger);o.lastChild.textContent=PEN.finger?'Jari: menulis':'Jari: menggulir'}};
+function bindTools(root,act){const sync=()=>{root.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===PEN.tool));root.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',PEN.tool==='pen'&&b.dataset.c===PEN.color));const s=root.querySelector('[data-s]');s.setAttribute('aria-pressed',PEN.size===1);s.firstChild.style.width=s.firstChild.style.height=(PEN.size?14:7)+'px';const o=root.querySelector('[data-o]');if(o){o.setAttribute('aria-pressed',PEN.finger);o.lastChild.textContent=PEN.finger?'Jari: menulis':'Jari: menggulir'}const vw=$('#vw');if(vw)vw.classList.toggle('fdraw',PEN.finger)};
   root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{PEN.tool=b.dataset.t;sync()});
   root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{PEN.color=b.dataset.c;PEN.tool='pen';sync()});
   root.querySelector('[data-s]').onclick=()=>{PEN.size=PEN.size?0:1;sync()};
   root.querySelector('[data-u]').onclick=act.undo;
   root.querySelector('[data-k]').onclick=act.clear;
-  const o=root.querySelector('[data-o]');if(o)o.onclick=()=>{PEN.finger=!PEN.finger;sync();toast(PEN.finger?'Jari & stylus pasif bisa menulis.':'Stylus menulis, jari untuk menggulir halaman.')};
+  const o=root.querySelector('[data-o]');if(o)o.onclick=()=>{PEN.finger=!PEN.finger;sync();toast(PEN.finger?'1 jari menulis, 2 jari untuk zoom in/out.':'Stylus menulis, jari untuk menggulir & zoom.')};
 }
 
 /* ---------- Sesi Latihan ---------- */
@@ -1441,7 +1451,7 @@ function buildKT(){
       return '<span class="pn" style="left:'+c.x0+'%;top:'+(c.y0+L.rh*.16)+'%">'+(i+1)+'.</span>'+qHtml+'<span class="pb" data-box="'+i+'" style="left:'+c.bx+'%;width:'+c.bw+'%;top:'+c.by+'%;height:'+c.bh+'%"></span><span class="pm" data-i="'+i+'" style="left:'+c.mx+'%;width:'+c.mw+'%;top:'+c.my+'%;height:'+c.mh+'%"></span>';
     }).join('')+
     '<canvas></canvas></div>'}
-  $('#stage').innerHTML='<div class="ptb" id="ptb">'+toolsHTML(true)+'<span class="pgi"><button class="tool" data-pv aria-label="Halaman sebelumnya">‹</button><b id="pgi">1 / '+R.pages+'</b><button class="tool" data-nx aria-label="Halaman berikutnya">›</button></span></div><div class="viewer" id="vw"><div class="pages">'+h+'</div></div>';
+  $('#stage').innerHTML='<div class="ptb" id="ptb">'+toolsHTML(true)+'<span class="pgi"><button class="tool" data-pv aria-label="Halaman sebelumnya">‹</button><b id="pgi">1 / '+R.pages+'</b><button class="tool" data-nx aria-label="Halaman berikutnya">›</button></span></div><div class="viewer'+(PEN.finger?' fdraw':'')+'" id="vw"><div class="pages">'+h+'</div></div>';
   const vw=$('#vw');
   R.pads=[...vw.querySelectorAll('.page canvas')].map(c=>Pad(c,{scroller:vw,dpr:1.5,onStroke:pd=>R.hist.push(pd)}));
   R.pads.forEach(pd=>pd.resize());
