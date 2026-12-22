@@ -533,7 +533,7 @@ const pdfT=x=>String(x).replace(/−/g,'-').replace(/□/g,'[ ]').replace(/⁴/g
 /* ---------- penyimpanan & pengaturan ---------- */
 let S={
   profiles:[],sessions:[],deleted:[],activeId:null,
-  prefs:{mode:'ia',count:10,order:'acak',per:6,autoReview:true,sound:true,theme:'auto'},
+  prefs:{mode:'ia',count:10,order:'acak',per:10,autoReview:true,sound:true,theme:'auto'},
   mastery:{}, // profileId -> { qid: {q,op,level,bank,wrongCount,streak,active,lastWrong,lastSeen,totalMs,attempts} }
   passed:{},  // profileId -> { "op::level": {date, ms, total} }
   parent:{pin:'1234',lockGrade:true,secPerQ:30,geminiKey:''}
@@ -542,7 +542,7 @@ try{
   const r=JSON.parse(localStorage.getItem(KEY)||'null');
   if(r){
     S=Object.assign(S,r);
-    S.prefs=Object.assign({mode:'ia',count:10,order:'acak',per:6,autoReview:true,sound:true,theme:'auto'},r.prefs||{});
+    S.prefs=Object.assign({mode:'ia',count:10,order:'acak',per:10,autoReview:true,sound:true,theme:'auto'},r.prefs||{});
     S.parent=Object.assign({pin:'1234',lockGrade:true,secPerQ:30,geminiKey:''},r.parent||{});
     if(!S.mastery)S.mastery={};
     if(!S.passed)S.passed={};
@@ -902,8 +902,9 @@ function rOp(op){
 
 function setup(b,op,lv){
   const g=grpOf(b,op,lv),n=g.items.length,isEn=g.items[0]&&g.items[0].t==='en';
-  const pr=Object.assign({mode:'ia',count:10,order:isEn?'urut':'acak',per:isEn?3:6,autoReview:true},S.prefs);
+  const pr=Object.assign({mode:'ia',count:10,order:isEn?'urut':'acak',per:isEn?3:10,autoReview:true},S.prefs);
   if(isEn){pr.order='urut';if(![2,3,4].includes(pr.per))pr.per=3}
+  else if(![8,10,14,16,18,20].includes(pr.per))pr.per=10;
   const counts=[10,20,30].filter(c=>c<n).concat(['all']);
   if(!counts.includes(pr.count))pr.count=isEn?'all':counts[0];
   const oc=CAT[op].c;
@@ -915,7 +916,7 @@ function setup(b,op,lv){
     '<h2 style="margin-top:10px">'+esc(g.t)+'</h2><p class="mut" style="margin:0;font-weight:700">'+n+' soal tersedia · Nilai 100% di bawah target untuk lulus paket</p>'+
     '<div class="lab">Mode Latihan</div><div class="modes"><button class="mode" data-m="ia" aria-pressed="'+(pr.mode==='ia')+'"><svg viewBox="0 0 34 34"><rect x="3" y="3" width="28" height="28" rx="8" fill="'+oc+'"/><text x="17" y="23" font-family="Baloo 2" font-weight="800" font-size="16" fill="#fff" text-anchor="middle">'+(isEn?'Aa':'7')+'</text></svg><b>Interaktif</b><span>'+(isEn?'Tebalkan huruf tipis di kanan, ketik jawaban, + suara baca.':'Tombol angka besar, bantuan visual saat salah, langsung dinilai.')+'</span></button><button class="mode" data-m="kt" aria-pressed="'+(pr.mode==='kt')+'"><svg viewBox="0 0 34 34"><rect x="6" y="2" width="22" height="30" rx="3" fill="#FFFDF6" stroke="#1C2030" stroke-width="2"/><path d="M10 10h14M10 16h14M10 22h9" stroke="#C9D1DE" stroke-width="2"/><path d="M15 26l10-12" stroke="'+oc+'" stroke-width="3" stroke-linecap="round"/></svg><b>Kertas (Stylus)</b><span>'+(isEn?'Lembar kerja 4-garis + huruf tipis untuk ditebalkan pakai stylus.':'Lembar kerja ala Kumon + koreksi otomatis AI.')+'</span></button></div>'+
     '<div class="lab">Jumlah soal</div><div class="seg" data-g="count">'+counts.map(c=>'<button data-v="'+c+'" aria-pressed="'+(pr.count==c)+'">'+(c==='all'?'Semua ('+n+')':c)+'</button>').join('')+'</div>'+
-    '<div id="perw" style="display:'+(pr.mode==='kt'?'block':'none')+'"><div class="lab">Soal per halaman kertas</div><div class="seg" data-g="per">'+(isEn?[2,3,4]:[5,6,7,8]).map(c=>'<button data-v="'+c+'" aria-pressed="'+(pr.per==c)+'">'+c+' soal</button>').join('')+'</div></div>'+
+    '<div id="perw" style="display:'+(pr.mode==='kt'?'block':'none')+'"><div class="lab">Soal per halaman kertas</div><div class="seg" data-g="per">'+(isEn?[2,3,4]:[8,10,14,16,18,20]).map(c=>'<button data-v="'+c+'" aria-pressed="'+(pr.per==c)+'">'+c+' soal</button>').join('')+'</div></div>'+
     '<div class="lab">Urutan soal</div><div class="seg" data-g="order"><button data-v="acak" aria-pressed="'+(pr.order==='acak')+'">Acak</button><button data-v="urut" aria-pressed="'+(pr.order==='urut')+'">Berurutan</button></div>'+
     (revs.length?'<div class="lab">Pengulangan Kumon</div><button class="tog" id="arTog" aria-pressed="'+(pr.autoReview!==false)+'"><span><b>Sisipkan '+revs.length+' soal yang pernah salah</b><small>Otomatis diulang sampai benar 3× berturut-turut</small></span><span class="swit"></span></button>':'')+
     '<div class="acts" style="justify-content:space-between"><button class="btn sm" id="prtBlank">'+ICON.prt+'Cetak Lembar Kosong</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-x>Batal</button><button class="btn cat" style="'+cv(op)+';min-width:170px" data-y>Buka lembar</button></div></div>',
@@ -936,7 +937,7 @@ function setup(b,op,lv){
     m.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(x=>x.onclick=()=>{const v=x.dataset.v;pr[sg.dataset.g]=(sg.dataset.g==='count'&&v!=='all')||sg.dataset.g==='per'?+v:v;sg.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));m.querySelector('#tprev').textContent='⏱ Target Kumon: '+calcTarget()}));
     const ar=m.querySelector('#arTog');if(ar)ar.onclick=()=>{pr.autoReview=!(pr.autoReview!==false);ar.setAttribute('aria-pressed',pr.autoReview)};
     m.querySelector('[data-x]').onclick=close;
-    m.querySelector('#prtBlank').onclick=e=>{const list=buildList();pdfBlankWorksheet(prof().name,op,lv,g.t,list,pr.per||8,e.currentTarget,true)};
+    m.querySelector('#prtBlank').onclick=e=>{const list=buildList();pdfBlankWorksheet(prof().name,op,lv,g.t,list,pr.per||10,e.currentTarget,true)};
     m.querySelector('[data-y]').onclick=()=>{S.prefs=pr;save();close();startSession(b,op,lv,pr.mode,buildList())};
   });
 }
@@ -1258,7 +1259,7 @@ function onRz(){if(!R)return;if(R.mode==='kt')R.pads.forEach(p=>p.resize());else
 
 function startSession(bank,op,lv,mode,list){
   const tMs=targetMsFor(op,lv==='rev'?'dua':lv,list.length);
-  R={bank,op,level:lv,mode,targetMs:tMs,items:list.map(it=>Object.assign({},it,{inp:'',ms:0})),idx:0,start:null,end:null,qStart:0,busy:false,waitingNext:false,per:S.prefs.per||6,marks:[],aiInfo:[],pads:[],hist:[]};
+  R={bank,op,level:lv,mode,targetMs:tMs,items:list.map(it=>Object.assign({},it,{inp:'',ms:0})),idx:0,start:null,end:null,qStart:0,busy:false,waitingNext:false,per:S.prefs.per||10,marks:[],aiInfo:[],pads:[],hist:[]};
   R.extras=extrasFor(R.items);
   view='session';stopTick();
   const o=CAT[op]||CAT.add,gTitle=lv==='rev'?'Ulang Soal Salah':(grpOf(bank,op,lv)||{}).t||lv;
@@ -1387,21 +1388,28 @@ function checkIA(){
 /* ---------- Paper Mode + AI Auto-Grading ---------- */
 const AR=1.414,GX={x0:9,ew:51,bx:62,bw:21,mk:83.5,mw:13};
 function geo(n){const top=15,bot=96,rh=(bot-top)/n;return{rh,rows:Array.from({length:n},(_,i)=>top+i*rh)}}
-function exFs(q,rh){const base=Math.min(6.4,rh*AR*.41),fit=GX.ew/((q.length+2)*.5);return Math.max(Math.min(base,fit),Math.min(base,3.4))}
+function exFs(q,rh,ew){const w=ew||GX.ew,maxB=ew?4.4:6.4,minB=ew?2.3:3.4,base=Math.min(maxB,rh*AR*.41),fit=w/((q.length+2)*.5);return Math.max(Math.min(base,fit),Math.min(base,minB))}
 const kFs=k=>Math.min(3.5,GX.mw/(String(k).length*.54));
 function ktLayout(pg){
   const isEn=R.items[0]&&R.items[0].t==='en';
   const per=isEn?Math.min(R.per,4):R.per,its=R.items.slice(pg*per,pg*per+per),susun=!isEn&&its.some(it=>it.s);
   if(isEn){
     const top=14.5,bot=96,rh=(bot-top)/per;
-    return{eng:true,susun:false,per,its,rows:per,rh,cell:j=>{const t=top+j*rh;return{t,bx:12,by:t+rh*.48,bw:49,bh:rh*.34,mx:83.5,my:t+rh*.08,mw:13,mh:rh*.84}}};
+    return{eng:true,susun:false,twoCol:false,per,its,rows:per,rh,cell:j=>{const t=top+j*rh;return{t,bx:12,by:t+rh*.48,bw:49,bh:rh*.34,mx:83.5,my:t+rh*.08,mw:13,mh:rh*.84}}};
+  }
+  if(!susun&&per>=10){
+    const rows=Math.ceil(per/2),top=14.5,bot=96,rh=(bot-top)/rows;
+    return{susun:false,twoCol:true,per,its,rows,rh,cell:j=>{
+      const col=j<rows?0:1,row=j<rows?j:j-rows,x0=5.5+col*45.5,t=top+row*rh;
+      return{col,row,x0,t,ex:x0+3.8,ew:21.5,bx:x0+26.2,by:t+rh*.14,bw:11.2,bh:rh*.72,mx:x0+38.0,my:t+rh*.06,mw:5.5,mh:rh*.88};
+    }};
   }
   if(!susun){
     const g=geo(per);
-    return{susun:false,per,its,rows:per,rh:g.rh,cell:j=>{const t=g.rows[j];return{t,bx:GX.bx,by:t+g.rh*.14,bw:GX.bw,bh:g.rh*.72,mx:GX.mk,my:t+g.rh*.06,mw:GX.mw,mh:g.rh*.88}}};
+    return{susun:false,twoCol:false,per,its,rows:per,rh:g.rh,cell:j=>{const t=g.rows[j];return{t,bx:GX.bx,by:t+g.rh*.14,bw:GX.bw,bh:g.rh*.72,mx:GX.mk,my:t+g.rh*.06,mw:GX.mw,mh:g.rh*.88}}};
   }
   const rows=Math.ceil(its.length/2),top=14.5,bot=96,rh=(bot-top)/rows;
-  return{susun:true,per,its,rows,rh,cell:j=>{
+  return{susun:true,twoCol:false,per,its,rows,rh,cell:j=>{
     const col=j<rows?0:1,row=j<rows?j:j-rows,x0=6+col*45.5,y0=top+row*rh,sp=susunParts(its[j]),poro=!!(sp&&sp.poro);
     const bh=Math.min(poro?6.4:7.2,rh*(poro?.29:sp&&sp.isBox?.27:.32)),bw=poro?19:(sp&&sp.isBox?17:20),bx=x0+(poro?6:(sp&&sp.isBox?7.5:4.5));
     const by=poro?y0+rh*.14:(sp&&sp.isBox?y0+rh*.31:y0+rh*(sp?.58:.50));
@@ -1415,7 +1423,7 @@ function buildKT(){
   let h='';
   for(let pg=0;pg<R.pages;pg++){const L=ktLayout(pg);
     h+='<div class="page" data-pg="'+pg+'"><div class="ph"><span class="lvl" style="background:'+o.c+'">'+(R.op==='unit'?'':o.s+' ')+(GK[R.level]||'')+'</span><span class="f">Nama<b>'+esc(p.name)+'</b></span><span class="f">Tanggal<b>'+tgl(Date.now())+'</b></span><span class="f">Mulai<b class="pst">–</b></span><span class="f">Selesai<b class="pnd">–</b></span><span class="pgno">'+(pg+1)+' / '+R.pages+'</span></div>'+
-    (L.susun?'<span class="pdiv"></span>'+Array.from({length:L.rows},(_,r)=>'<span class="pl" style="top:'+(14.5+(r+1)*L.rh)+'%"></span>').join(''):'')+
+    ((L.susun||L.twoCol)?'<span class="pdiv"></span>'+Array.from({length:L.rows},(_,r)=>'<span class="pl" style="top:'+(14.5+(r+1)*L.rh)+'%"></span>').join(''):'')+
     L.its.map((it,j)=>{const i=pg*per+j,c=L.cell(j),txt=it.b?it.q:it.q+' =';
       if(L.eng){
         const wr=(it.rows||[]).find(r=>r.w)||{};
@@ -1429,6 +1437,9 @@ function buildKT(){
           '<div class="eng-kt-row" style="top:'+c.t+'%;height:'+L.rh+'%;right:18%"><div class="eng-kt-hd"><span>'+(i+1)+'.</span><span class="eng-kt-sh">'+esc(it.sh||'')+'</span><span>★ '+esc(it.ins||'')+'</span></div><div class="eng-kt-body"><div class="eng-kt-dlgs" style="align-self:flex-start">'+dlgs+'</div>'+pic+'</div></div>'+
           '<span class="pb eng-pb" data-box="'+i+'" style="left:'+c.bx+'%;width:'+c.bw+'%;top:'+c.by+'%;height:'+c.bh+'%">'+engSegsHTML(wr.w,'et','eb')+'</span>'+
           '<span class="pm" data-i="'+i+'" style="top:'+c.my+'%;height:'+c.mh+'%"></span>';
+      }
+      if(L.twoCol){
+        return '<span class="pn" style="left:'+c.x0+'%;top:'+(c.t+L.rh/2)+'%;font-size:2.3cqw">'+(i+1)+'.</span><span class="pe" style="left:'+c.ex+'%;width:'+c.ew+'%;top:'+(c.t+L.rh/2)+'%;font-size:'+exFs(txt,L.rh,c.ew).toFixed(2)+'cqw">'+esc(txt)+'</span><span class="pb" data-box="'+i+'" style="left:'+c.bx+'%;width:'+c.bw+'%;top:'+c.by+'%;height:'+c.bh+'%"></span><span class="pm" data-i="'+i+'" style="left:'+c.mx+'%;width:'+c.mw+'%;top:'+c.my+'%;height:'+c.mh+'%"></span>';
       }
       if(!L.susun){
         return '<span class="pl" style="top:'+(c.t+L.rh)+'%"></span><span class="pn" style="top:'+(c.t+L.rh/2)+'%">'+(i+1)+'.</span><span class="pe" style="top:'+(c.t+L.rh/2)+'%;font-size:'+exFs(txt,L.rh).toFixed(2)+'cqw">'+esc(txt)+'</span><span class="pb" data-box="'+i+'" style="top:'+(c.t+L.rh*.14)+'%;height:'+(L.rh*.72)+'%"></span><span class="pm" data-i="'+i+'" style="top:'+(c.t+L.rh*.06)+'%;height:'+(L.rh*.88)+'%"></span>';
@@ -1673,7 +1684,7 @@ function drawPage(pg,W,marks){const H=Math.round(W*AR),c=document.createElement(
   x.textAlign='right';x.font='800 '+X(2.8)+'px "Baloo 2",sans-serif';x.fillText((pg+1)+' / '+R.pages,X(94),Y(7.4));x.textAlign='left';
   x.fillStyle='#1C2030';x.fillRect(X(6),Y(12),X(88),Math.max(2,X(.4)));
   const drawDigs=(str,rx,cy,fs)=>{const dp=fs*.66;x.font='800 '+fs+'px "Baloo 2",sans-serif';x.fillStyle='#1C2030';x.textAlign='center';for(let k=0;k<str.length;k++)x.fillText(str[str.length-1-k],rx-(k+.5)*dp,cy);x.textAlign='left'};
-  if(L.susun){
+  if(L.susun||L.twoCol){
     x.strokeStyle='#E3E8F0';x.lineWidth=Math.max(1,X(.2));x.setLineDash([X(.8),X(.8)]);
     x.beginPath();x.moveTo(X(50),Y(14));x.lineTo(X(50),Y(96));
     for(let r=0;r<L.rows;r++){const ly=Y(14.5+(r+1)*L.rh);x.moveTo(X(6),ly);x.lineTo(X(94),ly)}
@@ -1685,6 +1696,10 @@ function drawPage(pg,W,marks){const H=Math.round(W*AR),c=document.createElement(
       x.fillStyle='#1C2030';x.font='800 '+X(2.4)+'px Nunito,sans-serif';x.fillText((i+1)+'. ['+(it.sh||'')+'] '+(it.ins||''),X(6),Y(cl.t+L.rh*.12));
       x.font='700 '+X(2.6)+'px "Baloo 2",sans-serif';
       (it.rows||[]).forEach((r,ri)=>{const ln=r.w?((r.pre?r.pre+' ':'')+'_____'+(r.post?' '+r.post:'')):(r.txt||'');x.fillText(ln,X(8),Y(cl.t+L.rh*(.25+ri*.12)))});
+    }else if(L.twoCol){
+      x.fillStyle='#8B90A0';x.font='800 '+X(2.3)+'px Nunito,sans-serif';x.fillText((i+1)+'.',X(cl.x0),Y(cl.t+L.rh/2));
+      const fs=X(exFs(txt,L.rh,cl.ew));x.fillStyle='#1C2030';x.font='800 '+fs+'px "Baloo 2",sans-serif';x.textAlign='right';
+      const Ls=wrapTxt(x,txt,X(cl.ew));Ls.forEach((ln,k)=>x.fillText(ln,X(cl.ex+cl.ew),Y(cl.t+L.rh/2)+(k-(Ls.length-1)/2)*fs*1.1));x.textAlign='left';
     }else if(!L.susun){
       x.strokeStyle='#E3E8F0';x.lineWidth=Math.max(1,X(.2));x.setLineDash([X(.8),X(.8)]);x.beginPath();x.moveTo(X(6),Y(cl.t+L.rh));x.lineTo(X(94),Y(cl.t+L.rh));x.stroke();x.setLineDash([]);
       x.fillStyle='#8B90A0';x.font='800 '+X(3)+'px Nunito,sans-serif';x.fillText((i+1)+'.',X(6),Y(cl.t+L.rh/2));
@@ -1896,7 +1911,7 @@ function pdfBlankWorksheet(kidName,op,lv,grpTitle,list,perPage,btn,includeKey){
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'mm',format:'a4'});
     const o=CAT[op]||CAT.add;
-    const per=Math.min(10,Math.max(5,perPage||10));
+    const per=Math.min(20,Math.max(5,perPage||10));
     const pages=Math.ceil(list.length/per);
     const tMs=targetMsFor(op,lv||'dua',list.length);
 
@@ -1932,6 +1947,23 @@ function pdfBlankWorksheet(kidName,op,lv,grpTitle,list,perPage,btn,includeKey){
           [0,4,9,13].forEach((dy,li)=>{doc.setDrawColor(li===2?130:185,li===2?140:195,li===2?158:210);doc.setLineWidth(li===2?.45:.25);doc.line(18,ly+dy,186,ly+dy)});
           const trTxt=(wr.w||[]).map(([tp,tx])=>tp==='tr'?tx:'        ').join(' ');
           if(trTxt.trim()){doc.setFont('helvetica','normal');doc.setFontSize(16);doc.setTextColor(200,206,216);doc.text(trTxt,22,ly+8.3)}
+        });
+      }else if(!susunPg&&per>10){
+        const rows=Math.ceil(per/2),topY=48,botY=278,rh=(botY-topY)/rows;
+        doc.setDrawColor(215,220,230);doc.setLineWidth(.25);
+        doc.line(105,topY,105,botY);
+        for(let r=1;r<=rows;r++)doc.line(14,topY+r*rh,196,topY+r*rh);
+        its.forEach((it,j)=>{
+          const idx=pg*per+j,col=j<rows?0:1,row=j<rows?j:j-rows,x0=col?108:15,y=topY+row*rh,cy=y+rh/2;
+          doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(130,135,148);
+          doc.text((idx+1)+'.',x0,cy+1.2);
+          const txt=pdfT(it.b?it.q:it.q+' =');
+          const fs=txt.length>18?10:txt.length>12?12:14;
+          doc.setFont('helvetica','bold');doc.setFontSize(fs);doc.setTextColor(28,32,48);
+          doc.text(txt,x0+52,cy+1.5,{align:'right',maxWidth:43});
+          doc.setDrawColor(140,150,168);doc.setLineWidth(.4);
+          doc.roundedRect(x0+55,y+rh*.16,24,rh*.68,2,2);
+          doc.setDrawColor(200,205,215);doc.circle(x0+83,cy,2.6);
         });
       }else if(!susunPg){
         const topY=48,botY=278,rh=(botY-topY)/per;
