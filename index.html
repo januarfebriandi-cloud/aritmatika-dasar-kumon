@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes">
-<title>Aritmatika Dasar — Premium Kumon Edition</title>
+<title>EduStep — Math &amp; English</title>
 <meta name="claude:search" content="Aplikasi latihan aritmatika dasar premium ala Kumon untuk anak dengan pengulangan otomatis soal salah 3x berturut-turut, waktu standar Kumon & naik paket, bantuan visual garis bilangan & blok puluhan/satuan, dasbor orang tua dengan PIN, koreksi otomatis AI Mode Kertas, dan cetak lembar kosong PDF.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -471,11 +471,11 @@ input,select{font:inherit;font-size:16px}
 <meta name="theme-color" content="#1C2030">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Aritmatika+">
+<meta name="apple-mobile-web-app-title" content="EduStep">
 </head>
 <body>
 <canvas id="confetti"></canvas>
-<div id="app"><div class="ldg">Memuat Aritmatika Dasar Premium…</div></div>
+<div id="app"><div class="ldg">Memuat EduStep — Math &amp; English…</div></div>
 
 <script>
 {
@@ -802,7 +802,7 @@ function go(v,arg){
 }
 function isDark(){const t=S.prefs.theme;return t==='dark'||(t==='auto'&&window.matchMedia('(prefers-color-scheme:dark)').matches)}
 function shell(inner,tab){const p=prof();
-  return '<div class="wrap"><header class="top"><div class="brand"><svg class="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#1C2030"/><rect x="7" y="7" width="12" height="12" rx="4" fill="#EE5A3B"/><rect x="21" y="7" width="12" height="12" rx="4" fill="#2E6DE3"/><rect x="7" y="21" width="12" height="12" rx="4" fill="#FFBD2E"/><rect x="21" y="21" width="12" height="12" rx="4" fill="#16A065"/></svg><b>Aritmatika Dasar <span class="pro">Kumon+</span></b></div>'+
+  return '<div class="wrap"><header class="top"><div class="brand"><svg class="logo" viewBox="0 0 40 40"><defs><linearGradient id="esg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18154A"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#esg)"/><rect x="5" y="22" width="8.5" height="12" rx="2.5" fill="#F97316"/><path d="M9.25 25.5v5M6.75 28h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="15.75" y="15.5" width="8.5" height="18.5" rx="2.5" fill="#10B981"/><text x="20" y="27" font-family="Nunito,sans-serif" font-weight="900" font-size="6.2" fill="#fff" text-anchor="middle">Aa</text><rect x="26.5" y="9" width="8.5" height="25" rx="2.5" fill="#FACC15"/><path d="M30.75 13.5l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3z" fill="#fff"/></svg><b>EduStep <span class="pro">Math &amp; English</span></b></div>'+
   '<button class="icbtn" data-snd aria-label="Suara" title="'+(S.prefs.sound?'Suara aktif':'Suara senyap')+'">'+(S.prefs.sound?ICON.vol:ICON.mute)+'</button>'+
   '<button class="icbtn" data-thm aria-label="Tema" title="Ubah tema terang/gelap">'+(isDark()?ICON.sun:ICON.moon)+'</button>'+
   (tab!=='parent'?'<button class="btn sm" data-nav="parent" style="gap:6px">'+ICON.lock+'<span style="font-size:13.5px">Orang Tua</span></button>':'')+
@@ -1883,7 +1883,7 @@ function rParent(kidArg){
   $('#clrRev').onclick=()=>confirmBox('Reset antrean ulang '+kid.name+'?','Semua status soal salah untuk '+kid.name+' akan direset.','Reset',()=>{S.mastery[kid.id]={};save(true);toast('Antrean ulang direset');rParent(kid.id)},true);
   $('#expJson').onclick=()=>{
     const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-aritmatika-'+tgl(Date.now()).replace(/ /g,'-')+'.json';a.click();toast('File backup diunduh');
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-edustep-'+tgl(Date.now()).replace(/ /g,'-')+'.json';a.click();toast('File backup diunduh');
   };
   $('#impJson').onclick=()=>{
     const inp=document.createElement('input');inp.type='file';inp.accept='.json';
@@ -1899,7 +1899,7 @@ function loadLib(){if(libP)return libP;const add=src=>new Promise((ok,no)=>{cons
 setTimeout(()=>loadLib().catch(()=>{}),1500);
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 function pdfHead(doc,title,sub,col){const W=doc.internal.pageSize.getWidth();doc.setFillColor(...hex(col));doc.rect(0,0,W,30,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(title,14,14);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(sub,14,22);doc.setTextColor(28,32,48)}
-function pdfFoot(doc){const n=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140,140,150);doc.text('Aritmatika Dasar Kumon+  ·  dibuat '+tgl(Date.now())+' '+hms(Date.now()).slice(0,5),14,H-8);doc.text(i+' / '+n,W-14,H-8,{align:'right'})}}
+function pdfFoot(doc){const n=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140,140,150);doc.text('EduStep — Math & English  ·  dibuat '+tgl(Date.now())+' '+hms(Date.now()).slice(0,5),14,H-8);doc.text(i+' / '+n,W-14,H-8,{align:'right'})}}
 async function deliver(doc,name,btn){const blob=doc.output('blob');
   try{if(DL){await DL.save({filename:name,data:blob});toast('PDF tersimpan');return}}catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='host_unavailable'){toast('Buka di browser (Chrome) untuk mengunduh PDF.');return}if(c==='rate_limited'){toast('Tunggu sebentar lalu coba lagi');return}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Mengunduh '+name)}catch(e){toast('Unduhan tidak tersedia di tampilan ini')}}

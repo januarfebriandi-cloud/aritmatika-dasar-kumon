@@ -1,13 +1,13 @@
 {
-  "name": "Aritmatika Dasar — Premium Kumon+",
-  "short_name": "Aritmatika+",
-  "description": "Aplikasi latihan aritmatika dasar ala Kumon untuk anak: pengulangan otomatis soal salah 3x berturut-turut, target waktu Kumon, bantuan visual garis bilangan & blok puluhan/satuan, dasbor orang tua ber-PIN, koreksi AI Mode Kertas, dan cetak lembar kosong PDF.",
+  "name": "EduStep — Math & English",
+  "short_name": "EduStep",
+  "description": "EduStep — Math & English: aplikasi belajar bertahap ala Kumon untuk Matematika (Level A–E) & Bahasa Inggris (Level 4A–B) dengan Mode Interaktif, Kertas Stylus, pengulangan otomatis, koreksi AI, dan dasbor orang tua ber-PIN.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#FBF6EE",
-  "theme_color": "#1C2030",
+  "theme_color": "#1E1B4B",
   "lang": "id",
   "categories": ["education", "kids"],
   "icons": [
