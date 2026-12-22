@@ -1,13 +1,13 @@
-const CACHE = 'aritmatika-kumon-v41';
+const CACHE = 'aritmatika-kumon-v42';
 const ASSETS = [
   '/',
   '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-512-maskable.png',
-  '/apple-touch-icon.png',
-  '/favicon.ico'
+  '/manifest.json?v=edustep2',
+  '/icon-192.png?v=edustep2',
+  '/icon-512.png?v=edustep2',
+  '/icon-512-maskable.png?v=edustep2',
+  '/apple-touch-icon.png?v=edustep2',
+  '/favicon.ico?v=edustep2'
 ];
 
 self.addEventListener('install', e => {
