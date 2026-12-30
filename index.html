@@ -544,14 +544,14 @@ let S={
   passed:{},  // profileId -> { "op::level": {date, ms, total} }
   cursors:{}, // profileId -> { "op::level": nextIndex }
   drafts:{},  // profileId -> active unfinished session draft
-  parent:{pin:'1234',lockGrade:true,secPerQ:30,geminiKey:''}
+  parent:{pin:'1234',lockGrade:false,secPerQ:30,geminiKey:''}
 };
 try{
   const r=JSON.parse(localStorage.getItem(KEY)||'null');
   if(r){
     S=Object.assign(S,r);
     S.prefs=Object.assign({mode:'ia',count:10,order:'acak',per:10,autoReview:true,sound:true,theme:'auto'},r.prefs||{});
-    S.parent=Object.assign({pin:'1234',lockGrade:true,secPerQ:30,geminiKey:''},r.parent||{});
+    S.parent=Object.assign({pin:'1234',lockGrade:false,secPerQ:30,geminiKey:''},r.parent||{});
     if(!S.mastery)S.mastery={};
     if(!S.passed)S.passed={};
     if(!S.cursors)S.cursors={};
@@ -1345,7 +1345,7 @@ function startSession(bank,op,lv,mode,list,meta){
       m.querySelector('[data-drop]').onclick=()=>{clearDraft(S.activeId);close();R=null;stopTick();go(lv==='rev'?'home':'op',op)};
     });
   };
-  $('#tbtn').onclick=()=>!R.start?begin():R.grading?saveGrading():R.end?openGradePin():askFinish();
+  $('#tbtn').onclick=()=>!R.start?begin():R.grading?saveGrading():R.end?startGrading():askFinish();
   window.addEventListener('resize',onRz);document.addEventListener('keydown',onKey);
   (mode==='ia'?buildIA:buildKT)();
   if(meta.resume){
@@ -1381,7 +1381,7 @@ function begin(prevElapsed){sfx('tap');const pe=Number(prevElapsed||0);R.start=D
   else{R.pad.enable(true);const ei=$('#engInp');if(ei)setTimeout(()=>ei.focus(),60)}
 }
 function askFinish(){
-  if(R.mode==='kt')return confirmBox('Sudah selesai mengerjakan?','Waktu selesai dicatat sekarang. '+(S.parent.lockGrade?'Orang tua akan memasukkan PIN untuk mengoreksi.':'Lalu jawaban dicocokkan dengan kunci.'),'Ya, selesai',finish);
+  if(R.mode==='kt')return confirmBox('Sudah selesai mengerjakan?','Waktu selesai dicatat sekarang. Lalu jawaban dicocokkan dengan kunci.','Ya, selesai',finish);
   const empty=R.items.filter(i=>i.inp==='').length;
   if(empty)confirmBox('Selesai sekarang?','Masih ada '+empty+' soal belum dijawab. Soal kosong dihitung belum benar.','Ya, selesai',finish);else finish();
 }
@@ -1585,10 +1585,6 @@ function finish(){
     R.pads.forEach(p=>p.enable(false));
     $('#clk').textContent=dur(R.end-R.start);$('#clab').textContent=hms(R.start).slice(0,5)+'–'+hms(R.end).slice(0,5);
     document.querySelectorAll('.pnd').forEach(e=>e.textContent=hms(R.end).slice(0,5));
-    if(S.parent.lockGrade){
-      const b=$('#tbtn');b.textContent='Koreksi (PIN)';b.className='btn pur';
-      return openGradePin();
-    }
     return startGrading();
   }
   const items=R.items.map(i=>({q:i.q,key:i.k,_op:i._op,_lv:i._lv,s:i.s?1:0,ans:i.inp===''?null:i.inp,ok:judge(i,i.inp),ms:i.ms||0}));
@@ -1954,7 +1950,6 @@ function rParent(kidArg){
         '</div></div>'+
       // Pengaturan Orang Tua
       '<div class="card pcard"><h3>⚙️ Pengaturan Orang Tua</h3><div class="sgrid">'+
-        '<button class="tog" id="tgLock" aria-pressed="'+!!S.parent.lockGrade+'"><span><b>Kunci koreksi Mode Kertas dengan PIN</b><small>Anak tidak bisa mengintip kunci atau mengoreksi sendiri</small></span><span class="swit"></span></button>'+
         '<div><label class="lab" style="margin:0 0 6px;display:block">Target Waktu Standar Kumon (detik / soal)</label><div class="seg" id="secSeg">'+[20,30,45].map(v=>'<button data-sec="'+v+'" aria-pressed="'+(Number(S.parent.secPerQ||30)===v)+'">'+v+' dtk ('+(v*10/60).toFixed(1).replace('.0','')+' mnt/10 soal)</button>').join('')+'</div></div>'+
         '<div><label class="lab" style="margin:0 0 6px;display:block">Gemini API Key (Opsional, untuk AI Koreksi Mode Kertas lebih akurat)</label><div style="display:flex;gap:8px"><input class="field" type="password" id="gKey" placeholder="Kosongkan untuk pakai OCR bawaan gratis" value="'+esc(S.parent.geminiKey||'')+'"><button class="btn sm pri" id="saveKey">Simpan</button></div></div>'+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn sm" id="chgPin">Ubah PIN</button><button class="btn sm" id="expJson">Backup Data</button><button class="btn sm" id="impJson">Pulihkan Data</button><button class="btn sm" id="clrRev" style="color:var(--bad)">Reset Antrean Ulang ('+activeRev.length+')</button></div>'+
@@ -1973,7 +1968,6 @@ function rParent(kidArg){
     const list=shuffle(g.items).slice(0,cnt==='all'?g.items.length:+cnt);
     pdfBlankWorksheet(kid.name,op,lv,g.t,list,10,e.currentTarget,$('#prKey').value==='1');
   };
-  $('#tgLock').onclick=()=>{S.parent.lockGrade=!S.parent.lockGrade;save(true);rParent(kid.id)};
   app.querySelectorAll('[data-sec]').forEach(x=>x.onclick=()=>{S.parent.secPerQ=+x.dataset.sec;save(true);toast('Target waktu diperbarui');rParent(kid.id)});
   $('#saveKey').onclick=()=>{S.parent.geminiKey=$('#gKey').value.trim();save(true);toast(S.parent.geminiKey?'Gemini API Key tersimpan':'API Key dihapus, menggunakan OCR bawaan')};
   $('#chgPin').onclick=()=>modal('<h2>Ubah PIN Orang Tua</h2><div class="lab">PIN Baru (4 angka)</div><input class="field" id="npin" type="tel" maxlength="4" pattern="[0-9]{4}" placeholder="Contoh: 2580"><div class="acts"><button class="btn" data-x>Batal</button><button class="btn pri" data-y>Simpan PIN</button></div>',(m,close)=>{
